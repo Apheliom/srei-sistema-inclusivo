@@ -6,7 +6,7 @@ const db = require('./db/database');
 const { generateSupabaseSQL } = require('./db/export');
 const { hashPassword, verifyPassword, generateVerificationCode } = require('./db/auth');
 const { sendVerificationEmail } = require('./services/emailService');
-const { generateExcelReport, generatePdfReport } = require('./services/reportService');
+const { generateExcelReport, generatePdfReport, generateFichaEstudiantePdf } = require('./services/reportService');
 const { pullFromSupabase, syncStudentsToSupabase, syncUsersToSupabase, syncCatalogToSupabase, syncBitacoraToSupabase } = require('./db/supabase_sync');
 const { registrarBitacora } = require('./services/bitacoraService');
 
@@ -278,7 +278,7 @@ app.put('/api/condiciones/:id', (req, res) => {
     if (!current) {
       return res.status(404).json({ success: false, error: 'Condición no encontrada.' });
     }
-    
+
     // Transacción para actualizar catálogo y los expedientes que la usaban
     const renombrarTx = db.transaction(() => {
       db.prepare('UPDATE condiciones_diagnosticas SET nombre_condicion = ? WHERE id = ?').run(nombre, id);
@@ -549,8 +549,8 @@ app.post('/api/expedientes', (req, res) => {
       : null;
 
     // Normalizar Cédula (si no posee, generar correlativo escolar editable)
-    let cedulaLimpia = (cedula_identidad && cedula_identidad.trim()) 
-      ? cedula_identidad.trim().toUpperCase() 
+    let cedulaLimpia = (cedula_identidad && cedula_identidad.trim())
+      ? cedula_identidad.trim().toUpperCase()
       : `ESC-${numero_orden || Math.floor(Math.random() * 8999 + 1000)}-${Date.now().toString().slice(-4)}`;
 
     const existe = db.prepare('SELECT id, activo FROM estudiantes WHERE cedula_identidad = ?').get(cedulaLimpia);
@@ -632,7 +632,7 @@ app.post('/api/expedientes', (req, res) => {
 
     const nuevoId = crearExpedienteTx();
     syncStudentsToSupabase(db);
-    
+
     if (existe && existe.activo === 0) {
       registrarBitacora(req, 'REACTIVAR_ESTUDIANTE', 'ESTUDIANTES', `Expediente reactivado por coincidencia: ${nombres_apellidos.trim()} (C.I. ${cedulaLimpia}) - Condición: ${condicion}`, db);
     } else {
@@ -999,13 +999,22 @@ app.get('/api/export/supabase', (req, res) => {
   }
 });
 
-// Exportar a Excel (.xlsx) institucional oficial
+// Exportar a Excel (.xlsx) institucional oficial con filtros
 app.get('/api/export/excel', async (req, res) => {
   try {
-    const buffer = await generateExcelReport(db);
-    registrarBitacora(req, 'DESCARGAR_EXCEL', 'REPORTES', 'Descarga de nómina institucional completa en formato Excel (.xlsx)', db);
+    const { scope, docente_id, estudiante_id } = req.query;
+    const buffer = await generateExcelReport(db, { scope, docente_id, estudiante_id });
+    
+    let filename = 'SREI_Reporte_Consolidado.xlsx';
+    if (estudiante_id) {
+      filename = `SREI_Expediente_${estudiante_id}.xlsx`;
+    } else if (docente_id) {
+      filename = `SREI_Reporte_Docente_${docente_id}.xlsx`;
+    }
+
+    registrarBitacora(req, 'DESCARGAR_EXCEL', 'REPORTES', `Descarga de Excel (${scope || 'general'}, doc:${docente_id || 'todos'}, est:${estudiante_id || 'todos'})`, db);
     res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-    res.setHeader('Content-Disposition', 'attachment; filename="SREI_Reporte_Estudiantil_Inclusivo.xlsx"');
+    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
     res.send(buffer);
   } catch (error) {
     console.error('Error generando reporte Excel:', error);
@@ -1013,16 +1022,47 @@ app.get('/api/export/excel', async (req, res) => {
   }
 });
 
-// Exportar a PDF oficial con tablas y membrete institucional
+// Exportar a PDF oficial (Consolidado o Ficha Individual)
 app.get('/api/export/pdf', async (req, res) => {
   try {
-    const buffer = await generatePdfReport(db);
-    registrarBitacora(req, 'DESCARGAR_PDF', 'REPORTES', 'Descarga de reporte oficial institucional en formato PDF', db);
+    const { scope, docente_id, estudiante_id } = req.query;
+
+    if (scope === 'estudiante' || estudiante_id) {
+      const id = estudiante_id || req.query.id;
+      const buffer = await generateFichaEstudiantePdf(db, id);
+      registrarBitacora(req, 'DESCARGAR_FICHA_PDF', 'REPORTES', `Descarga de ficha individual PDF estudiante ID ${id}`, db);
+      res.setHeader('Content-Type', 'application/pdf');
+      res.setHeader('Content-Disposition', `attachment; filename="SREI_Ficha_Estudiante_${id}.pdf"`);
+      return res.send(buffer);
+    }
+
+    const buffer = await generatePdfReport(db, { scope, docente_id, estudiante_id });
+    let filename = 'SREI_Reporte_Consolidado.pdf';
+    if (docente_id) {
+      filename = `SREI_Reporte_Docente_${docente_id}.pdf`;
+    }
+
+    registrarBitacora(req, 'DESCARGAR_PDF', 'REPORTES', `Descarga de reporte PDF oficial (${scope || 'general'}, doc:${docente_id || 'todos'})`, db);
     res.setHeader('Content-Type', 'application/pdf');
-    res.setHeader('Content-Disposition', 'attachment; filename="SREI_Reporte_Estudiantil_Inclusivo.pdf"');
+    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
     res.send(buffer);
   } catch (error) {
     console.error('Error generando reporte PDF:', error);
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+// Endpoint directo para Ficha Individual en PDF
+app.get('/api/export/pdf/estudiante/:id', async (req, res) => {
+  try {
+    const { id } = req.params;
+    const buffer = await generateFichaEstudiantePdf(db, id);
+    registrarBitacora(req, 'DESCARGAR_FICHA_PDF', 'REPORTES', `Descarga directa de ficha individual PDF estudiante ID ${id}`, db);
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `attachment; filename="SREI_Ficha_Estudiante_${id}.pdf"`);
+    res.send(buffer);
+  } catch (error) {
+    console.error('Error generando ficha PDF individual:', error);
     res.status(500).json({ success: false, error: error.message });
   }
 });

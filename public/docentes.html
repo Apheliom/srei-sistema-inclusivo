@@ -1,13 +1,17 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
   <meta charset="utf-8">
   <meta content="width=device-width, initial-scale=1.0" name="viewport">
   <title>SREI - Gestión de Docentes</title>
   <link href="https://fonts.googleapis.com" rel="preconnect">
   <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap"
+    rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+    rel="stylesheet">
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script>
     tailwind.config = {
@@ -31,16 +35,18 @@
     };
   </script>
 </head>
+
 <body class="bg-[#F8FAFC] font-sans text-brand-dark min-h-screen flex flex-col antialiased">
 
   <!-- 1. Cabecera Institucional con Navegación Superior Adaptativa -->
   <header class="bg-[#1E3A8A] text-white shadow-md sticky top-0 z-40">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-      
+
       <!-- Fila Superior: Marca y Perfil -->
       <div class="h-14 sm:h-16 flex items-center justify-between gap-2">
         <a href="/docentes.html" class="flex items-center gap-2 hover:opacity-95 shrink-0">
-          <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-white/10 p-1 flex items-center justify-center border border-white/20">
+          <div
+            class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-white/10 p-1 flex items-center justify-center border border-white/20">
             <img src="/assets/srei-logo.png" alt="SREI" class="w-6 h-6 sm:w-7 sm:h-7 object-contain">
           </div>
           <div class="flex flex-col">
@@ -51,15 +57,18 @@
 
         <!-- Navegación Desktop (Visible en md:) -->
         <nav class="hidden md:flex items-center bg-white/10 p-1 rounded-xl border border-white/15 text-xs sm:text-sm">
-          <a href="/estudiantes.html" class="px-3 sm:px-4 py-1.5 rounded-lg text-white/80 hover:text-white font-semibold transition-all flex items-center gap-1.5">
+          <a href="/estudiantes.html"
+            class="px-3 sm:px-4 py-1.5 rounded-lg text-white/80 hover:text-white font-semibold transition-all flex items-center gap-1.5">
             <span class="material-symbols-outlined text-base">school</span>
             <span>Estudiantes</span>
           </a>
-          <a href="/docentes.html" class="px-3 sm:px-4 py-1.5 rounded-lg bg-white text-[#1E3A8A] font-bold shadow-xs transition-all flex items-center gap-1.5">
+          <a href="/docentes.html"
+            class="px-3 sm:px-4 py-1.5 rounded-lg bg-white text-[#1E3A8A] font-bold shadow-xs transition-all flex items-center gap-1.5">
             <span class="material-symbols-outlined text-base">badge</span>
             <span>Docentes</span>
           </a>
-          <a href="/bitacora.html" class="px-3 sm:px-4 py-1.5 rounded-lg text-white/80 hover:text-white font-semibold transition-all flex items-center gap-1.5">
+          <a href="/bitacora.html"
+            class="px-3 sm:px-4 py-1.5 rounded-lg text-white/80 hover:text-white font-semibold transition-all flex items-center gap-1.5">
             <span class="material-symbols-outlined text-base">history_edu</span>
             <span>Bitácora</span>
           </a>
@@ -71,8 +80,11 @@
             <span class="text-xs font-bold text-white">Magister Amparo Aguilar</span>
             <span class="text-[10px] text-emerald-300 font-semibold">Directora de Educación Inclusiva</span>
           </div>
-          <span class="lg:hidden bg-emerald-500 text-white text-[9px] font-extrabold px-1.5 py-0.5 rounded-full uppercase">Directora</span>
-          <button id="adminLogoutBtn" class="p-1.5 text-white/80 hover:text-white hover:bg-white/10 rounded-lg transition-colors cursor-pointer" title="Cerrar sesión">
+          <span
+            class="lg:hidden bg-emerald-500 text-white text-[9px] font-extrabold px-1.5 py-0.5 rounded-full uppercase">Directora</span>
+          <button id="adminLogoutBtn"
+            class="p-1.5 text-white/80 hover:text-white hover:bg-white/10 rounded-lg transition-colors cursor-pointer"
+            title="Cerrar sesión">
             <span class="material-symbols-outlined text-base">logout</span>
           </button>
         </div>
@@ -81,15 +93,18 @@
       <!-- Fila Inferior Móvil: Pestañas 100% completas y visibles sin recortes -->
       <nav class="md:hidden pb-2.5 pt-0.5">
         <div class="flex items-center bg-white/10 p-1 rounded-xl border border-white/15 text-xs gap-1">
-          <a href="/estudiantes.html" class="flex-1 py-1.5 px-2 rounded-lg text-white/80 hover:text-white font-semibold transition-all flex items-center justify-center gap-1 text-center">
+          <a href="/estudiantes.html"
+            class="flex-1 py-1.5 px-2 rounded-lg text-white/80 hover:text-white font-semibold transition-all flex items-center justify-center gap-1 text-center">
             <span class="material-symbols-outlined text-base">school</span>
             <span>Estudiantes</span>
           </a>
-          <a href="/docentes.html" class="flex-1 py-1.5 px-2 rounded-lg bg-white text-[#1E3A8A] font-bold shadow-xs transition-all flex items-center justify-center gap-1 text-center">
+          <a href="/docentes.html"
+            class="flex-1 py-1.5 px-2 rounded-lg bg-white text-[#1E3A8A] font-bold shadow-xs transition-all flex items-center justify-center gap-1 text-center">
             <span class="material-symbols-outlined text-base">badge</span>
             <span>Docentes</span>
           </a>
-          <a href="/bitacora.html" class="flex-1 py-1.5 px-2 rounded-lg text-white/80 hover:text-white font-semibold transition-all flex items-center justify-center gap-1 text-center">
+          <a href="/bitacora.html"
+            class="flex-1 py-1.5 px-2 rounded-lg text-white/80 hover:text-white font-semibold transition-all flex items-center justify-center gap-1 text-center">
             <span class="material-symbols-outlined text-base">history_edu</span>
             <span>Bitácora</span>
           </a>
@@ -99,14 +114,14 @@
     </div>
   </header>
 
-    </div>
+  </div>
   </header>
 
   <!-- 2. Contenido Principal: Gestión de Docentes -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col gap-5">
 
     <div class="bg-white rounded-2xl shadow-xs border border-slate-200/80 p-4 sm:p-6 flex flex-col gap-4">
-      
+
       <!-- Cabecera de la Página -->
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
         <div>
@@ -114,13 +129,15 @@
             <span class="material-symbols-outlined text-2xl text-amber-600">manage_accounts</span>
             Gestión y Aprobación de Docentes
           </h2>
-          <p class="text-xs text-slate-500">Supervisión de cuentas de profesores y control de autorizaciones de la Dirección.</p>
+          <p class="text-xs text-slate-500">Supervisión de cuentas de profesores y control de autorizaciones de la
+            Dirección.</p>
         </div>
 
         <div class="flex items-center gap-2">
           <div class="relative w-full sm:w-72">
             <span class="material-symbols-outlined absolute left-3 top-2.5 text-slate-400 text-base">search</span>
-            <input type="text" id="searchDocente" placeholder="Buscar por nombre o correo..." class="w-full pl-9 pr-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-[#1E3A8A] bg-slate-50/50">
+            <input type="text" id="searchDocente" placeholder="Buscar por nombre o correo..."
+              class="w-full pl-9 pr-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-[#1E3A8A] bg-slate-50/50">
           </div>
         </div>
       </div>
@@ -143,7 +160,8 @@
         </table>
       </div>
 
-      <div id="emptyNoticeDocentes" class="hidden p-8 text-center bg-slate-50 rounded-xl border border-slate-200 text-slate-500 text-xs">
+      <div id="emptyNoticeDocentes"
+        class="hidden p-8 text-center bg-slate-50 rounded-xl border border-slate-200 text-slate-500 text-xs">
         No se encontraron docentes registrados con ese criterio.
       </div>
 
@@ -206,40 +224,50 @@
     </section>
 
     <!-- Modal Editar Datos del Docente -->
-    <div id="modalEditarDocente" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
-      <div class="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden border border-slate-200 animate-in fade-in zoom-in-95 duration-150">
+    <div id="modalEditarDocente"
+      class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+      <div
+        class="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden border border-slate-200 animate-in fade-in zoom-in-95 duration-150">
         <div class="bg-[#1E3A8A] text-white px-5 py-4 flex items-center justify-between">
           <div class="flex items-center gap-2">
             <span class="material-symbols-outlined text-xl text-[#10B981]">manage_accounts</span>
             <h3 class="font-bold text-sm sm:text-base">Editar Datos del Docente</h3>
           </div>
-          <button id="btnCerrarModalEditar" type="button" class="text-white/80 hover:text-white p-1 rounded-lg hover:bg-white/10 cursor-pointer">
+          <button id="btnCerrarModalEditar" type="button"
+            class="text-white/80 hover:text-white p-1 rounded-lg hover:bg-white/10 cursor-pointer">
             <span class="material-symbols-outlined text-xl">close</span>
           </button>
         </div>
 
         <form id="formEditarDocente" class="p-5 flex flex-col gap-4 text-xs sm:text-sm">
           <input type="hidden" id="editDocenteId">
-          
+
           <div>
             <label class="block font-semibold text-slate-700 mb-1">Nombre Completo *</label>
-            <input type="text" id="editDocenteNombre" required class="w-full text-xs sm:text-sm p-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-[#1E3A8A]">
+            <input type="text" id="editDocenteNombre" required
+              class="w-full text-xs sm:text-sm p-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-[#1E3A8A]">
           </div>
 
           <div>
             <label class="block font-semibold text-slate-700 mb-1">Correo Electrónico *</label>
-            <input type="email" id="editDocenteEmail" required class="w-full text-xs sm:text-sm p-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-[#1E3A8A]">
+            <input type="email" id="editDocenteEmail" required
+              class="w-full text-xs sm:text-sm p-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-[#1E3A8A]">
           </div>
 
           <div>
-            <label class="block font-semibold text-slate-700 mb-1">Nueva Contraseña <span class="font-normal text-slate-400">(Opcional)</span></label>
-            <input type="password" id="editDocentePassword" placeholder="Dejar en blanco para conservar la actual" minlength="6" class="w-full text-xs sm:text-sm p-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-[#1E3A8A]">
-            <span class="text-[11px] text-slate-400 mt-0.5 block">Mínimo 6 caracteres si deseas restablecer la contraseña.</span>
+            <label class="block font-semibold text-slate-700 mb-1">Nueva Contraseña <span
+                class="font-normal text-slate-400">(Opcional)</span></label>
+            <input type="password" id="editDocentePassword" placeholder="Dejar en blanco para conservar la actual"
+              minlength="6"
+              class="w-full text-xs sm:text-sm p-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-[#1E3A8A]">
+            <span class="text-[11px] text-slate-400 mt-0.5 block">Mínimo 6 caracteres si deseas restablecer la
+              contraseña.</span>
           </div>
 
           <div>
             <label class="block font-semibold text-slate-700 mb-1">Estado de Acceso</label>
-            <select id="editDocenteEstado" class="w-full text-xs sm:text-sm p-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-[#1E3A8A]">
+            <select id="editDocenteEstado"
+              class="w-full text-xs sm:text-sm p-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-[#1E3A8A]">
               <option value="activo">Activo (Acceso Autorizado)</option>
               <option value="pendiente">Pendiente de Aprobación</option>
               <option value="inactivo">Inactivo / Bloqueado</option>
@@ -247,8 +275,10 @@
           </div>
 
           <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
-            <button type="button" id="btnCancelarEditar" class="px-4 py-2 text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl font-semibold transition-colors cursor-pointer">Cancelar</button>
-            <button type="submit" id="btnGuardarEditarDocente" class="px-4 py-2 bg-[#1E3A8A] hover:bg-blue-900 text-white rounded-xl font-bold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer">
+            <button type="button" id="btnCancelarEditar"
+              class="px-4 py-2 text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl font-semibold transition-colors cursor-pointer">Cancelar</button>
+            <button type="submit" id="btnGuardarEditarDocente"
+              class="px-4 py-2 bg-[#1E3A8A] hover:bg-blue-900 text-white rounded-xl font-bold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer">
               <span class="material-symbols-outlined text-base">save</span> Guardar Cambios
             </button>
           </div>
@@ -388,7 +418,7 @@
 
       function filterDocentes() {
         const q = searchDocente.value.toLowerCase().trim();
-        const filtered = docentesList.filter(t => 
+        const filtered = docentesList.filter(t =>
           !q || t.nombre_completo.toLowerCase().includes(q) || t.email.toLowerCase().includes(q)
         );
         renderDocentes(filtered);
@@ -396,7 +426,7 @@
 
       searchDocente.addEventListener('input', filterDocentes);
 
-      window.cambiarEstadoDocente = async function(id, estado) {
+      window.cambiarEstadoDocente = async function (id, estado) {
         try {
           const res = await fetch(`/api/admin/profesores/${id}/status`, {
             method: 'POST',
@@ -412,7 +442,7 @@
         } catch { alert('Error al actualizar estado'); }
       };
 
-      window.eliminarDocente = async function(id, nombre) {
+      window.eliminarDocente = async function (id, nombre) {
         if (!confirm(`¿Deseas eliminar permanentemente la cuenta del docente "${nombre}"? Esta acción se sincronizará con la nube de Supabase.`)) return;
         try {
           const res = await fetch(`/api/admin/profesores/${id}`, { method: 'DELETE' });
@@ -445,7 +475,7 @@
       document.getElementById('btnCerrarModalEditar').addEventListener('click', cerrarModalEditar);
       document.getElementById('btnCancelarEditar').addEventListener('click', cerrarModalEditar);
 
-      window.abrirModalEditarDocente = function(id) {
+      window.abrirModalEditarDocente = function (id) {
         const docente = docentesList.find(d => d.id === id);
         if (!docente) return;
         editDocenteId.value = docente.id;
@@ -456,7 +486,7 @@
         modalEditarDocente.classList.remove('hidden');
       };
 
-      formEditarDocente.addEventListener('submit', async function(e) {
+      formEditarDocente.addEventListener('submit', async function (e) {
         e.preventDefault();
         const id = editDocenteId.value;
         const nombre_completo = editDocenteNombre.value.trim();
@@ -499,5 +529,5 @@
     })();
   </script>
 </body>
-</html>
 
+</html>

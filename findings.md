@@ -28,3 +28,24 @@
 - **Interfaz (`docentes.html`):**
   - Botón de edición con icono `edit` añadido en tarjetas móviles y tabla de escritorio.
   - Modal interactivo `#modalEditarDocente` para actualización fluida con validación y recarga en tiempo real de métricas y listas.
+
+## 4. Estado de Limpieza del Repositorio
+- Se eliminaron todos los componentes del manual de usuario (`public/manual.html`, directorio `public/manual_screenshots`, botones de navegación en `estudiantes.html` y dependencias de Puppeteer).
+- El paquete `C:\Users\Maicol\Desktop\srei-para-github.zip` queda limpio y optimizado a 407 KB.
+
+## 5. Sistema Unificado de Exportación y Reportes Institucionales (PDF y Excel)
+- **Filtrado Estricto de Planteles:** Se eliminó la cláusula que forzaba la inclusión de hasta 5 instituciones vacías. Ahora toda institución con 0 estudiantes se omite automáticamente de los reportes PDF y Excel (`group.estudiantes.length > 0`).
+- **Diseño del Reporte Consolidado (Landscape Legal):**
+  - Márgenes de 25pt, membrete institucional oficial y salto preventivo de página con reimpresión de cabeceras de columnas (`cols`) para evitar desbordes visuales.
+  - Inclusión de la columna "Docente Responsable", cédula, medicación y estado documental.
+- **Ficha Individual en PDF (4 Bloques Oficiales en Portrait Letter):**
+  - Función `generateFichaEstudiantePdf(db, estudianteId)` implementada en `src/services/reportService.js`.
+  - Reproduce fielmente la estructura del formulario oficial:
+    1. Identificación Institucional y del Estudiante (con Docente asignado).
+    2. Condición Diagnóstica y Valoración Pedagógica.
+    3. Representante Legal y Contacto Familiar.
+    4. Checklist Digital y Medicación.
+    5. Validación Institucional con firmas del Docente Especialista y Dirección.
+- **Modal Unificado de Exportación (`#modalExportar` en `estudiantes.html`):**
+  - Permite seleccionar formato (PDF / Excel) y alcance (General, Mis Expedientes, Por Profesor, Un solo niño) sin sobrecargar la pantalla con botones redundantes.
+  - Botón directo de descarga de Ficha PDF incorporado en la tabla de estudiantes, tarjetas móviles y en el modal de consulta `#fichaModal`.

@@ -171,8 +171,8 @@
             <button id="btnExportSql"
               class="hidden flex-1 sm:flex-none px-3 py-2 text-xs sm:text-sm font-semibold text-sky-800 bg-sky-50 hover:bg-sky-100 border border-sky-200 rounded-xl transition-colors items-center justify-center gap-1.5 cursor-pointer shadow-xs"
               title="Descargar respaldo SQL en vivo de Supabase">
-              <span class="material-symbols-outlined text-base text-sky-600">database</span> <span
-                class="inline">Copia SQL</span>
+              <span class="material-symbols-outlined text-base text-sky-600">database</span> <span class="inline">Copia
+                SQL</span>
             </button>
           </div>
         </div>
@@ -351,13 +351,124 @@
         </button>
       </div>
       <div id="fichaContent" class="mt-4 flex flex-col gap-3.5 text-xs sm:text-sm"></div>
-      <div class="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between">
-        <button onclick="window.print()"
-          class="px-3 py-1.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg flex items-center gap-1 cursor-pointer">
-          <span class="material-symbols-outlined text-sm">print</span> Imprimir
-        </button>
+      <div class="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <button onclick="window.print()"
+            class="px-3 py-1.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg flex items-center gap-1 cursor-pointer">
+            <span class="material-symbols-outlined text-sm">print</span> Imprimir
+          </button>
+          <button id="btnDescargarFichaPdf"
+            class="px-3.5 py-1.5 text-xs font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-lg flex items-center gap-1.5 cursor-pointer shadow-xs transition-colors"
+            title="Descargar Ficha Oficial en PDF (Formato 4 Bloques)">
+            <span class="material-symbols-outlined text-sm text-rose-600">picture_as_pdf</span> Descargar Ficha PDF
+          </button>
+        </div>
         <button id="btnCerrarFicha"
           class="px-4 py-1.5 text-xs font-bold text-white bg-[#1E3A8A] rounded-lg cursor-pointer">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: EXPORTAR EXPEDIENTES Y REPORTES (UNIFICADO) -->
+  <div id="modalExportar"
+    class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto">
+    <div
+      class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-slate-200 text-left animate-in fade-in zoom-in duration-200">
+      <!-- Cabecera -->
+      <div class="flex items-center justify-between p-4 sm:p-5 border-b border-slate-100 bg-slate-50/80">
+        <h3 class="text-sm sm:text-base font-bold text-[#1E3A8A] flex items-center gap-2">
+          <span class="material-symbols-outlined text-xl text-[#10B981]">download</span>
+          Exportar Nómina y Expedientes
+        </h3>
+        <button id="closeModalExportar"
+          class="w-7 h-7 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-700 flex items-center justify-center transition-colors cursor-pointer"
+          title="Cerrar">
+          <span class="material-symbols-outlined text-base">close</span>
+        </button>
+      </div>
+
+      <div class="p-4 sm:p-6 flex flex-col gap-4">
+        <!-- 1. Formato de Exportación -->
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">1. Formato de Archivo</label>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" id="btnExportOptPdf"
+              class="export-format-btn px-4 py-2.5 rounded-xl border-2 border-rose-500 bg-rose-50 text-rose-800 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all cursor-pointer">
+              <span class="material-symbols-outlined text-rose-600">picture_as_pdf</span> PDF Oficial
+            </button>
+            <button type="button" id="btnExportOptExcel"
+              class="export-format-btn px-4 py-2.5 rounded-xl border-2 border-slate-200 bg-white hover:bg-emerald-50 text-slate-700 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all cursor-pointer">
+              <span class="material-symbols-outlined text-emerald-600">table_view</span> Excel (.xlsx)
+            </button>
+          </div>
+        </div>
+
+        <!-- 2. Alcance del Reporte -->
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">2. Alcance de los Datos</label>
+          <div class="space-y-2 text-xs sm:text-sm">
+            <label class="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition-colors">
+              <input type="radio" name="exportScope" value="general" checked class="text-[#1E3A8A] focus:ring-[#1E3A8A]">
+              <div>
+                <div class="font-bold text-slate-800">Todos los expedientes (General)</div>
+                <div class="text-xs text-slate-500">Nómina completa consolidada por institución (omite instituciones vacías).</div>
+              </div>
+            </label>
+
+            <label class="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition-colors">
+              <input type="radio" name="exportScope" value="mio" class="text-[#1E3A8A] focus:ring-[#1E3A8A]">
+              <div>
+                <div class="font-bold text-slate-800">Solo mis expedientes</div>
+                <div class="text-xs text-slate-500">Estudiantes asignados a mi cuenta de docente en sesión.</div>
+              </div>
+            </label>
+
+            <label class="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition-colors">
+              <input type="radio" name="exportScope" value="docente" class="text-[#1E3A8A] focus:ring-[#1E3A8A]">
+              <div>
+                <div class="font-bold text-slate-800">Por Profesor específico</div>
+                <div class="text-xs text-slate-500">Expedientes tutelados por un docente en particular.</div>
+              </div>
+            </label>
+
+            <label class="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition-colors">
+              <input type="radio" name="exportScope" value="estudiante" class="text-[#1E3A8A] focus:ring-[#1E3A8A]">
+              <div>
+                <div class="font-bold text-slate-800">Un solo niño (Ficha Individual)</div>
+                <div class="text-xs text-slate-500">Expediente oficial vertical con el diseño de 4 bloques y firmas.</div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Selector dependiente de Docente -->
+        <div id="exportDocenteContainer" class="hidden">
+          <label class="block text-xs font-bold text-slate-700 mb-1">Seleccionar Docente Responsable:</label>
+          <select id="exportSelectDocente" class="w-full text-xs sm:text-sm px-3 py-2 border border-slate-300 rounded-xl bg-white focus:ring-2 focus:ring-[#1E3A8A] outline-none">
+            <option value="">Cargando docentes...</option>
+          </select>
+        </div>
+
+        <!-- Selector dependiente de Estudiante -->
+        <div id="exportEstudianteContainer" class="hidden">
+          <label class="block text-xs font-bold text-slate-700 mb-1">Seleccionar Estudiante:</label>
+          <select id="exportSelectEstudiante" class="w-full text-xs sm:text-sm px-3 py-2 border border-slate-300 rounded-xl bg-white focus:ring-2 focus:ring-[#1E3A8A] outline-none">
+            <option value="">Cargando estudiantes...</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Pie de acciones -->
+      <div class="p-4 sm:p-5 border-t border-slate-100 bg-slate-50/80 flex items-center justify-between gap-2">
+        <button type="button" id="btnCancelarExport"
+          class="px-4 py-2 text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-800 hover:bg-slate-200/60 rounded-xl transition-colors cursor-pointer">
+          Cancelar
+        </button>
+        <button type="button" id="btnEjecutarExport"
+          class="px-5 py-2.5 text-xs sm:text-sm font-bold text-white bg-[#1E3A8A] hover:bg-blue-900 rounded-xl shadow-xs transition-transform hover:scale-102 flex items-center gap-1.5 cursor-pointer">
+          <span class="material-symbols-outlined text-base">file_download</span>
+          Descargar Archivo
+        </button>
       </div>
     </div>
   </div>
@@ -464,10 +575,12 @@
             </div>
             <div class="sm:col-span-2">
               <label class="block font-semibold mb-0.5">Docente Responsable / Profesor Asignado</label>
-              <select id="formDocenteAsignado" name="docente_id" class="w-full text-xs p-2 border border-slate-300 rounded-lg bg-white">
+              <select id="formDocenteAsignado" name="docente_id"
+                class="w-full text-xs p-2 border border-slate-300 rounded-lg bg-white">
                 <option value="">Ninguno de los anteriores / Sin asignar</option>
               </select>
-              <span class="text-[10px] text-slate-500 mt-0.5 block">Selecciona un docente registrado, la cuenta Directora (admin), o déjalo sin asignar.</span>
+              <span class="text-[10px] text-slate-500 mt-0.5 block">Selecciona un docente registrado, la cuenta
+                Directora (admin), o déjalo sin asignar.</span>
             </div>
           </div>
         </div>
@@ -1242,6 +1355,9 @@
                 <button onclick="verFicha(${item.id})" class="p-1.5 text-blue-700 hover:bg-blue-50 rounded-lg transition-colors cursor-pointer" title="Ver Ficha Completa">
                   <span class="material-symbols-outlined text-base">visibility</span>
                 </button>
+                <button onclick="descargarFichaPdf(${item.id})" class="p-1.5 text-rose-700 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer" title="Descargar Ficha Oficial en PDF">
+                  <span class="material-symbols-outlined text-base">picture_as_pdf</span>
+                </button>
                 <button onclick="editarEstudiante(${item.id})" class="p-1.5 text-emerald-700 hover:bg-emerald-50 rounded-lg transition-colors cursor-pointer" title="Editar">
                   <span class="material-symbols-outlined text-base">edit</span>
                 </button>
@@ -1294,6 +1410,9 @@
                 <button onclick="verFicha(${item.id})" class="px-2.5 py-1.5 text-xs font-bold text-[#1E3A8A] bg-blue-50 hover:bg-blue-100 rounded-lg flex items-center gap-1 cursor-pointer">
                   <span class="material-symbols-outlined text-sm">visibility</span> Ficha
                 </button>
+                <button onclick="descargarFichaPdf(${item.id})" class="px-2 py-1.5 text-xs font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 rounded-lg flex items-center gap-1 cursor-pointer" title="Descargar PDF Oficial">
+                  <span class="material-symbols-outlined text-sm">picture_as_pdf</span> PDF
+                </button>
                 <button onclick="editarEstudiante(${item.id})" class="px-2.5 py-1.5 text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-lg flex items-center gap-1 cursor-pointer">
                   <span class="material-symbols-outlined text-sm">edit</span> Editar
                 </button>
@@ -1331,7 +1450,7 @@
           let matchDocente = true;
           if (docFiltro === 'yo') {
             matchDocente = (item.docente_id && String(item.docente_id) === String(currentUser.id)) ||
-                           (!item.docente_id && item.registrado_por && String(item.registrado_por) === String(currentUser.id));
+              (!item.docente_id && item.registrado_por && String(item.registrado_por) === String(currentUser.id));
           } else if (docFiltro === 'sin_asignar') {
             matchDocente = !item.docente_id || item.docente_id === 0;
           } else if (docFiltro) {
@@ -1361,6 +1480,7 @@
       window.verFicha = function (id) {
         const item = expedientesList.find(x => x.id === id);
         if (!item) return;
+        window.currentFichaEstudianteId = id;
 
         fichaContent.innerHTML = `
           <!-- Bloque 1 -->
@@ -1436,6 +1556,14 @@
 
       document.getElementById('closeFichaModal').addEventListener('click', () => fichaModal.classList.add('hidden'));
       document.getElementById('btnCerrarFicha').addEventListener('click', () => fichaModal.classList.add('hidden'));
+      const btnDescargarFichaPdf = document.getElementById('btnDescargarFichaPdf');
+      if (btnDescargarFichaPdf) {
+        btnDescargarFichaPdf.addEventListener('click', () => {
+          if (window.currentFichaEstudianteId) {
+            descargarFichaPdf(window.currentFichaEstudianteId);
+          }
+        });
+      }
 
       // 11. Modal Nuevo / Editar Estudiante
       btnNuevoEstudiante.addEventListener('click', () => {
@@ -1588,20 +1716,140 @@
         }
       };
 
-      // Exportar a Excel y PDF institucionales
+      // ==========================================
+      // MODAL UNIFICADO DE EXPORTACIÓN (PDF / EXCEL)
+      // ==========================================
+      const modalExportar = document.getElementById('modalExportar');
+      const closeModalExportar = document.getElementById('closeModalExportar');
+      const btnCancelarExport = document.getElementById('btnCancelarExport');
+      const btnEjecutarExport = document.getElementById('btnEjecutarExport');
+      const btnExportOptPdf = document.getElementById('btnExportOptPdf');
+      const btnExportOptExcel = document.getElementById('btnExportOptExcel');
+      const exportDocenteContainer = document.getElementById('exportDocenteContainer');
+      const exportEstudianteContainer = document.getElementById('exportEstudianteContainer');
+      const exportSelectDocente = document.getElementById('exportSelectDocente');
+      const exportSelectEstudiante = document.getElementById('exportSelectEstudiante');
+
+      let currentExportFormat = 'pdf'; // 'pdf' o 'excel'
+
+      function setExportFormat(fmt) {
+        currentExportFormat = fmt;
+        if (fmt === 'pdf') {
+          btnExportOptPdf.className = 'export-format-btn px-4 py-2.5 rounded-xl border-2 border-rose-500 bg-rose-50 text-rose-800 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs';
+          btnExportOptExcel.className = 'export-format-btn px-4 py-2.5 rounded-xl border-2 border-slate-200 bg-white hover:bg-emerald-50 text-slate-700 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all cursor-pointer';
+        } else {
+          btnExportOptExcel.className = 'export-format-btn px-4 py-2.5 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-800 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs';
+          btnExportOptPdf.className = 'export-format-btn px-4 py-2.5 rounded-xl border-2 border-slate-200 bg-white hover:bg-rose-50 text-slate-700 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all cursor-pointer';
+        }
+      }
+
+      if (btnExportOptPdf) btnExportOptPdf.addEventListener('click', () => setExportFormat('pdf'));
+      if (btnExportOptExcel) btnExportOptExcel.addEventListener('click', () => setExportFormat('excel'));
+
+      function poblarSelectDocentesExport() {
+        exportSelectDocente.innerHTML = '<option value="">-- Seleccione un docente --</option>';
+        if (Array.isArray(docentesListaGlobal) && docentesListaGlobal.length > 0) {
+          docentesListaGlobal.forEach(d => {
+            const opt = document.createElement('option');
+            opt.value = d.id;
+            opt.textContent = `${d.nombre_completo}${d.rol === 'admin' ? ' (Directora)' : ' (Docente)'}`;
+            exportSelectDocente.appendChild(opt);
+          });
+        }
+      }
+
+      function poblarSelectEstudiantesExport() {
+        exportSelectEstudiante.innerHTML = '<option value="">-- Seleccione un estudiante --</option>';
+        if (Array.isArray(expedientesList) && expedientesList.length > 0) {
+          expedientesList.filter(e => e.activo !== 0).forEach(est => {
+            const opt = document.createElement('option');
+            opt.value = est.id;
+            opt.textContent = `${est.nombres_apellidos} (CI: ${est.cedula_identidad || 'S/C'}) - ${est.nombre_institucion || 'SREI'}`;
+            exportSelectEstudiante.appendChild(opt);
+          });
+        }
+      }
+
+      function actualizarVisibilidadSelectoresScope() {
+        const selectedScope = document.querySelector('input[name="exportScope"]:checked')?.value || 'general';
+        if (selectedScope === 'docente') {
+          exportDocenteContainer.classList.remove('hidden');
+          exportEstudianteContainer.classList.add('hidden');
+        } else if (selectedScope === 'estudiante') {
+          exportEstudianteContainer.classList.remove('hidden');
+          exportDocenteContainer.classList.add('hidden');
+        } else {
+          exportDocenteContainer.classList.add('hidden');
+          exportEstudianteContainer.classList.add('hidden');
+        }
+      }
+
+      document.querySelectorAll('input[name="exportScope"]').forEach(radio => {
+        radio.addEventListener('change', actualizarVisibilidadSelectoresScope);
+      });
+
+      function abrirModalExportar(formatoInicial = 'pdf') {
+        setExportFormat(formatoInicial);
+        poblarSelectDocentesExport();
+        poblarSelectEstudiantesExport();
+
+        if (!isDirector) {
+          const radioMio = document.querySelector('input[name="exportScope"][value="mio"]');
+          if (radioMio) radioMio.checked = true;
+        } else {
+          const radioGen = document.querySelector('input[name="exportScope"][value="general"]');
+          if (radioGen) radioGen.checked = true;
+        }
+        actualizarVisibilidadSelectoresScope();
+        modalExportar.classList.remove('hidden');
+      }
+
       const btnExportExcel = document.getElementById('btnExportExcel');
       if (btnExportExcel) {
-        btnExportExcel.addEventListener('click', () => {
-          window.open('/api/export/excel', '_blank');
-        });
+        btnExportExcel.addEventListener('click', () => abrirModalExportar('excel'));
       }
 
       const btnExportPdf = document.getElementById('btnExportPdf');
       if (btnExportPdf) {
-        btnExportPdf.addEventListener('click', () => {
-          window.open('/api/export/pdf', '_blank');
+        btnExportPdf.addEventListener('click', () => abrirModalExportar('pdf'));
+      }
+
+      const cerrarExport = () => modalExportar.classList.add('hidden');
+      if (closeModalExportar) closeModalExportar.addEventListener('click', cerrarExport);
+      if (btnCancelarExport) btnCancelarExport.addEventListener('click', cerrarExport);
+
+      if (btnEjecutarExport) {
+        btnEjecutarExport.addEventListener('click', () => {
+          const scope = document.querySelector('input[name="exportScope"]:checked')?.value || 'general';
+          let url = `/api/export/${currentExportFormat}?scope=${scope}`;
+
+          if (scope === 'mio') {
+            url += `&docente_id=${currentUser.id}`;
+          } else if (scope === 'docente') {
+            const docId = exportSelectDocente.value;
+            if (!docId) {
+              alert('Por favor selecciona un profesor de la lista.');
+              return;
+            }
+            url += `&docente_id=${docId}`;
+          } else if (scope === 'estudiante') {
+            const estId = exportSelectEstudiante.value;
+            if (!estId) {
+              alert('Por favor selecciona un estudiante de la lista.');
+              return;
+            }
+            url += `&estudiante_id=${estId}`;
+          }
+
+          window.open(url, '_blank');
+          modalExportar.classList.add('hidden');
         });
       }
+
+      // Descarga directa individual en PDF (usada desde tabla, tarjeta o ficha)
+      window.descargarFichaPdf = function(id) {
+        window.open(`/api/export/pdf/estudiante/${id}`, '_blank');
+      };
 
       function escapeHtml(text) {
         if (!text) return '';
