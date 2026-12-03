@@ -77,13 +77,38 @@ app.post('/api/auth/register-profesor', async (req, res) => {
     `).run(cleanEmail, nombre_completo.trim(), pHash, codigo, expira);
 
     const emailRes = await sendVerificationEmail(cleanEmail, codigo, nombre_completo.trim());
-    registrarBitacora(req, 'REGISTRO_DOCENTE', 'DOCENTES', `Solicitud de registro docente creada: ${nombre_completo.trim()} (${cleanEmail})`, db);
+
+    if (!emailRes.delivered) {
+      // Si el envío de correo falla, pasar directamente a aprobación administrativa sin requerir código
+      db.prepare(`
+        UPDATE usuarios
+        SET estado = 'pendiente_aprobacion', codigo_verificacion = NULL
+        WHERE email = ?
+      `).run(cleanEmail);
+      syncUsersToSupabase(db);
+      registrarBitacora(req, 'REGISTRO_DOCENTE', 'DOCENTES', `Solicitud de registro docente creada (envío de correo fallido, pasada a aprobación directa): ${nombre_completo.trim()} (${cleanEmail})`, db);
+
+      return res.status(201).json({
+        success: true,
+        emailSent: false,
+        requiresVerification: false,
+        isPendingApproval: true,
+        nombre_completo: nombre_completo.trim(),
+        email: cleanEmail,
+        message: 'No fue posible enviar el código al correo en este momento. Tu cuenta pasó directamente a espera de aprobación por el administrador sin necesidad de código.'
+      });
+    }
+
+    syncUsersToSupabase(db);
+    registrarBitacora(req, 'REGISTRO_DOCENTE', 'DOCENTES', `Solicitud de registro docente creada y código enviado por correo: ${nombre_completo.trim()} (${cleanEmail})`, db);
 
     res.status(201).json({
       success: true,
-      message: 'Cuenta creada. Se ha enviado un código de verificación a tu correo.',
-      email: cleanEmail,
-      debugCode: emailRes.simulated || !emailRes.delivered ? codigo : undefined
+      emailSent: true,
+      requiresVerification: true,
+      nombre_completo: nombre_completo.trim(),
+      message: 'Cuenta creada. Revisa tu correo electrónico para obtener el código de verificación de 6 dígitos.',
+      email: cleanEmail
     });
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });
@@ -135,7 +160,7 @@ app.post('/api/auth/login', (req, res) => {
       return res.status(401).json({ success: false, error: 'Correo o contraseña incorrectos.' });
     }
 
-    if (user.email_verificado === 0) {
+    if (user.estado === 'pendiente_verificacion' && user.email_verificado === 0) {
       return res.status(403).json({
         success: false,
         requiresVerification: true,
@@ -846,7 +871,15 @@ app.post('/api/admin/profesores/:id/status', (req, res) => {
     const { id } = req.params;
     const { estado, adminId } = req.body;
     const targetUser = db.prepare('SELECT nombre_completo, email FROM usuarios WHERE id = ?').get(id);
-    db.prepare('UPDATE usuarios SET estado = ?, aprobado_por = ?, aprobado_en = CURRENT_TIMESTAMP WHERE id = ?').run(estado, adminId || 1, id);
+    db.prepare(`
+      UPDATE usuarios
+      SET estado = ?,
+          email_verificado = CASE WHEN ? = 'activo' THEN 1 ELSE email_verificado END,
+          codigo_verificacion = CASE WHEN ? = 'activo' THEN NULL ELSE codigo_verificacion END,
+          aprobado_por = ?,
+          aprobado_en = CURRENT_TIMESTAMP
+      WHERE id = ?
+    `).run(estado, estado, estado, adminId || 1, id);
     syncUsersToSupabase(db);
     const targetInfo = targetUser ? `${targetUser.nombre_completo} (${targetUser.email})` : `ID ${id}`;
     registrarBitacora(req, 'CAMBIO_ESTADO_DOCENTE', 'DOCENTES', `Estado del docente ${targetInfo} actualizado a '${estado}'`, db);

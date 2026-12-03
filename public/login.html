@@ -109,7 +109,7 @@
           </label>
           <div class="relative flex items-center">
             <span class="material-symbols-outlined absolute left-3 text-slate-400 text-lg">mail</span>
-            <input id="loginEmail" type="email" required placeholder="director@srei.edu o profesor@srei.edu" class="w-full pl-9 pr-3 py-2.5 text-xs sm:text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-[#1E3A8A] focus:border-[#1E3A8A] bg-slate-50/50">
+            <input id="loginEmail" type="email" required placeholder="correo@institucion.edu" class="w-full pl-9 pr-3 py-2.5 text-xs sm:text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-[#1E3A8A] focus:border-[#1E3A8A] bg-slate-50/50">
           </div>
         </div>
 
@@ -130,11 +130,6 @@
           <span>Ingresar a la Plataforma</span>
           <span class="material-symbols-outlined text-lg">arrow_forward</span>
         </button>
-
-        <div class="pt-2 text-center">
-          <p class="text-[11px] text-slate-500">
-          </p>
-        </div>
       </form>
 
       <!-- FORMULARIO 2: REGISTRO DE PROFESOR -->
@@ -205,6 +200,7 @@
         <div>
           <h3 class="text-base font-bold text-[#1E3A8A]">Código de Verificación</h3>
           <p class="text-xs text-slate-500 mt-0.5">Enviado a: <strong id="verifyEmailDisplay" class="text-slate-800"></strong></p>
+          <p class="text-[11px] text-slate-500 mt-1">Revisa tu bandeja de entrada o carpeta de spam e introduce el código de 6 dígitos.</p>
         </div>
 
         <div>
@@ -215,8 +211,7 @@
           Validar Código
         </button>
 
-        <div class="flex items-center justify-between text-xs text-slate-500 pt-1">
-          <button id="btnResendCode" type="button" class="text-[#3B82F6] hover:underline font-semibold">Reenviar código</button>
+        <div class="flex items-center justify-center text-xs text-slate-500 pt-1">
           <button id="btnBackToLogin" type="button" class="text-slate-500 hover:underline">Volver</button>
         </div>
       </div>
@@ -228,11 +223,11 @@
         </div>
         <div>
           <h3 class="text-lg font-bold text-[#1E3A8A]">Cuenta en Espera de Aprobación</h3>
-          <p class="text-xs text-slate-600 mt-1">
+          <p id="pendingStatusSubtitle" class="text-xs text-slate-600 mt-1">
             Hola <strong id="pendingTeacherName" class="text-slate-800">Docente</strong>. Tu correo ha sido validado exitosamente.
           </p>
         </div>
-        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-600 text-left">
+        <div id="pendingApprovalNote" class="p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-600 text-left">
           El <strong>Director del plantel escolar debe activar tu cuenta</strong> antes de que puedas acceder a registrar y gestionar expedientes.
         </div>
         <button onclick="window.location.href='/'" class="w-full py-2.5 px-4 rounded-xl font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 text-xs">
@@ -419,26 +414,29 @@
           }
 
           pendingEmail = email;
-          openVerifyStep(email, data.debugCode);
+          if (!data.emailSent || data.isPendingApproval) {
+            loginForm.classList.add('hidden');
+            registerForm.classList.add('hidden');
+            verifyStep.classList.add('hidden');
+            pendingApprovalView.classList.remove('hidden');
+            cardTitle.textContent = 'En Espera de Aprobación';
+            document.getElementById('pendingStatusSubtitle').innerHTML = `Hola <strong id="pendingTeacherName" class="text-slate-800">${nombre_completo}</strong>. No se pudo enviar el código de verificación al correo en este momento.`;
+            document.getElementById('pendingApprovalNote').innerHTML = 'Tu solicitud fue enviada directamente al administrador. <strong>El Director o Administrador podrá aprobar y activar tu cuenta sin necesidad de código.</strong>';
+            return;
+          }
+
+          openVerifyStep(email);
         } catch {
           alert('Error de conexión al registrar.');
         }
       });
 
-      function openVerifyStep(email, debugCode) {
+      function openVerifyStep(email) {
         loginForm.classList.add('hidden');
         registerForm.classList.add('hidden');
         verifyStep.classList.remove('hidden');
         cardTitle.textContent = 'Verificar Correo';
         document.getElementById('verifyEmailDisplay').textContent = email;
-
-        const debugNotice = document.getElementById('debugCodeNotice');
-        if (debugCode) {
-          debugNotice.classList.remove('hidden');
-          document.getElementById('debugCodeVal').textContent = debugCode;
-        } else {
-          debugNotice.classList.add('hidden');
-        }
       }
 
       document.getElementById('btnConfirmCode').addEventListener('click', async () => {
@@ -464,26 +462,6 @@
           }
         } catch {
           alert('Error de conexión.');
-        }
-      });
-
-      document.getElementById('btnResendCode').addEventListener('click', async () => {
-        try {
-          const res = await fetch('/api/auth/resend-code', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email: pendingEmail })
-          });
-          const data = await res.json();
-          if (data.success) {
-            alert('Nuevo código enviado.');
-            if (data.debugCode) {
-              document.getElementById('debugCodeNotice').classList.remove('hidden');
-              document.getElementById('debugCodeVal').textContent = data.debugCode;
-            }
-          }
-        } catch {
-          alert('Error al reenviar.');
         }
       });
 
