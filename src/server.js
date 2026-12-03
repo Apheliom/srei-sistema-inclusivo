@@ -562,7 +562,8 @@ app.post('/api/expedientes', (req, res) => {
       condicion, estatus_diagnostico, observaciones,
       atencion_psicologica, entrevista_social, informe_integral,
       toma_medicamento, medicamento_detalles,
-      nombre_representante, cedula_representante, telefono, parentesco
+      nombre_representante, cedula_representante, telefono, parentesco,
+      confirmar_reactivacion, archived_id
     } = req.body;
 
     if (!institucion_id || !nombres_apellidos || !grado_seccion || !condicion) {
@@ -573,14 +574,53 @@ app.post('/api/expedientes', (req, res) => {
       ? parseInt(docente_id, 10)
       : null;
 
+    const tieneCedulaIngresada = !!(cedula_identidad && cedula_identidad.trim());
     // Normalizar Cédula (si no posee, generar correlativo escolar editable)
-    let cedulaLimpia = (cedula_identidad && cedula_identidad.trim())
+    let cedulaLimpia = tieneCedulaIngresada
       ? cedula_identidad.trim().toUpperCase()
       : `ESC-${numero_orden || Math.floor(Math.random() * 8999 + 1000)}-${Date.now().toString().slice(-4)}`;
 
-    const existe = db.prepare('SELECT id, activo FROM estudiantes WHERE cedula_identidad = ?').get(cedulaLimpia);
-    if (existe && existe.activo === 1) {
-      return res.status(409).json({ success: false, error: `Ya existe un estudiante activo con la cédula ${cedulaLimpia}.` });
+    const existePorCedula = tieneCedulaIngresada
+      ? db.prepare('SELECT id, activo, nombres_apellidos FROM estudiantes WHERE UPPER(TRIM(cedula_identidad)) = ?').get(cedulaLimpia)
+      : null;
+
+    if (existePorCedula && existePorCedula.activo === 1) {
+      return res.status(409).json({
+        success: false,
+        duplicateActive: true,
+        error: `No se puede registrar: ya existe un estudiante activo (${existePorCedula.nombres_apellidos}) con la cédula ${cedulaLimpia}.`
+      });
+    }
+
+    const normalizeName = (s) => String(s || '').trim().replace(/\s+/g, ' ').toLowerCase();
+    const nombreObjetivoNorm = normalizeName(nombres_apellidos);
+
+    // Buscar coincidencia con estudiante archivado (activo = 0) por cédula o por nombres y apellidos completos
+    let archivedMatchRow = null;
+    if (existePorCedula && existePorCedula.activo === 0) {
+      archivedMatchRow = db.prepare(`
+        SELECT e.id, e.nombres_apellidos, e.cedula_identidad, e.grado_seccion, i.nombre_institucion
+        FROM estudiantes e
+        LEFT JOIN instituciones i ON e.institucion_id = i.id
+        WHERE e.id = ?
+      `).get(existePorCedula.id);
+    } else {
+      const archivados = db.prepare(`
+        SELECT e.id, e.nombres_apellidos, e.cedula_identidad, e.grado_seccion, i.nombre_institucion
+        FROM estudiantes e
+        LEFT JOIN instituciones i ON e.institucion_id = i.id
+        WHERE e.activo = 0
+      `).all();
+      archivedMatchRow = archivados.find(a => normalizeName(a.nombres_apellidos) === nombreObjetivoNorm) || null;
+    }
+
+    if (archivedMatchRow && !confirmar_reactivacion) {
+      return res.status(409).json({
+        success: false,
+        archivedMatch: true,
+        archivedStudent: archivedMatchRow,
+        error: `Se encontró a ${archivedMatchRow.nombres_apellidos} en expedientes archivados.`
+      });
     }
 
     // Normalizar Fecha y Sexo
@@ -598,17 +638,38 @@ app.post('/api/expedientes', (req, res) => {
 
     const tomaMedNormalizado = (toma_medicamento === 'Sí' || toma_medicamento === 'Si') ? 'Sí' : 'No';
 
+    let fueReactivado = false;
+
     const crearExpedienteTx = db.transaction(() => {
       let estId;
-      if (existe && existe.activo === 0) {
-        estId = existe.id;
+      const targetArchivedId = confirmar_reactivacion
+        ? (archived_id ? parseInt(archived_id, 10) : (archivedMatchRow ? archivedMatchRow.id : null))
+        : null;
+
+      if (targetArchivedId) {
+        const archivedTarget = db.prepare('SELECT id, cedula_identidad FROM estudiantes WHERE id = ? AND activo = 0').get(targetArchivedId);
+        if (!archivedTarget) {
+          throw new Error('El expediente archivado seleccionado ya no está disponible para reactivación.');
+        }
+
+        if (tieneCedulaIngresada) {
+          const cedulaOtro = db.prepare('SELECT id FROM estudiantes WHERE UPPER(TRIM(cedula_identidad)) = ? AND id != ?').get(cedulaLimpia, archivedTarget.id);
+          if (cedulaOtro) {
+            throw new Error(`No se puede asignar la cédula ${cedulaLimpia} porque ya pertenece a otro estudiante.`);
+          }
+        } else {
+          cedulaLimpia = archivedTarget.cedula_identidad;
+        }
+
+        estId = archivedTarget.id;
+        fueReactivado = true;
         db.prepare(`
           UPDATE estudiantes SET
-            institucion_id = ?, numero_orden = ?, nombres_apellidos = ?,
+            institucion_id = ?, numero_orden = ?, nombres_apellidos = ?, cedula_identidad = ?,
             fecha_nacimiento = ?, sexo = ?, grado_seccion = ?, docente_id = ?, activo = 1
           WHERE id = ?
         `).run(
-          institucion_id, numero_orden || null, nombres_apellidos.trim(),
+          institucion_id, numero_orden || null, nombres_apellidos.trim(), cedulaLimpia,
           fecha_nacimiento, sexoNormalizado, grado_seccion.trim(), docIdNormalizado, estId
         );
         db.prepare('DELETE FROM expedientes_medicos WHERE estudiante_id = ?').run(estId);
@@ -658,16 +719,16 @@ app.post('/api/expedientes', (req, res) => {
     const nuevoId = crearExpedienteTx();
     syncStudentsToSupabase(db);
 
-    if (existe && existe.activo === 0) {
+    if (fueReactivado) {
       registrarBitacora(req, 'REACTIVAR_ESTUDIANTE', 'ESTUDIANTES', `Expediente reactivado por coincidencia: ${nombres_apellidos.trim()} (C.I. ${cedulaLimpia}) - Condición: ${condicion}`, db);
     } else {
       registrarBitacora(req, 'CREAR_ESTUDIANTE', 'ESTUDIANTES', `Nuevo expediente registrado: ${nombres_apellidos.trim()} (C.I. ${cedulaLimpia}) - Condición: ${condicion}`, db);
     }
 
-    const mensaje = (existe && existe.activo === 0)
+    const mensaje = fueReactivado
       ? 'El estudiante ya existía en el archivo histórico y fue reactivado exitosamente con los datos actualizados.'
       : 'Expediente estudiantil registrado correctamente.';
-    res.status(201).json({ success: true, message: mensaje, id: nuevoId, reactivado: !!(existe && existe.activo === 0) });
+    res.status(201).json({ success: true, message: mensaje, id: nuevoId, reactivado: fueReactivado });
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });
   }
@@ -697,6 +758,17 @@ app.put('/api/expedientes/:id', (req, res) => {
     let cedulaLimpia = (cedula_identidad && cedula_identidad.trim())
       ? cedula_identidad.trim().toUpperCase()
       : `ESC-${numero_orden || Math.floor(Math.random() * 8999 + 1000)}-${Date.now().toString().slice(-4)}`;
+
+    if (cedula_identidad && cedula_identidad.trim()) {
+      const cedulaDuplicada = db.prepare('SELECT id, nombres_apellidos, activo FROM estudiantes WHERE UPPER(TRIM(cedula_identidad)) = ? AND id != ?').get(cedulaLimpia, estId);
+      if (cedulaDuplicada) {
+        return res.status(409).json({
+          success: false,
+          duplicateActive: true,
+          error: `No se puede actualizar: la cédula ${cedulaLimpia} ya está asignada a ${cedulaDuplicada.nombres_apellidos}${cedulaDuplicada.activo === 0 ? ' (en archivo)' : ''}.`
+        });
+      }
+    }
 
     if (!fecha_nacimiento || fecha_nacimiento.trim() === '?' || fecha_nacimiento.trim() === '') {
       const añoEstimado = edad ? (new Date().getFullYear() - parseInt(edad, 10)) : 2015;

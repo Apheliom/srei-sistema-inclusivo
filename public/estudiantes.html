@@ -1663,17 +1663,40 @@
         const url = isEditing ? `/api/expedientes/${id}` : '/api/expedientes';
         const method = isEditing ? 'PUT' : 'POST';
 
-        try {
+        async function enviarExpediente(extraFields = {}) {
+          const bodyPayload = { ...payload, ...extraFields };
           const res = await fetch(url, {
             method,
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
+            body: JSON.stringify(bodyPayload)
           });
-          const json = await res.json();
+          return await res.json();
+        }
+
+        try {
+          let json = await enviarExpediente();
+
+          if (!json.success && json.archivedMatch && json.archivedStudent) {
+            const est = json.archivedStudent;
+            const confirmar = confirm(
+              `Se encontró un expediente desactivado/archivado que coincide:\n\n` +
+              `• Estudiante: ${est.nombres_apellidos}\n` +
+              `• Cédula: ${est.cedula_identidad || 'Sin cédula'}\n` +
+              `• Plantel previo: ${est.nombre_institucion || 'SREI'}\n` +
+              `• Grado previo: ${est.grado_seccion || '—'}\n\n` +
+              `¿Deseas reactivar este expediente y actualizarlo con la nueva información ingresada?`
+            );
+            if (!confirmar) return;
+            json = await enviarExpediente({ confirmar_reactivacion: true, archived_id: est.id });
+          }
+
           if (json.success) {
             formModal.classList.add('hidden');
             await loadExpedientes();
             await loadStats();
+            if (json.reactivado) {
+              alert(json.message || 'Expediente reactivado y actualizado correctamente.');
+            }
           } else {
             alert(json.error || 'Ocurrió un error al guardar.');
           }
