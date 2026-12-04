@@ -144,10 +144,10 @@
 
     <!-- Panel de Filtros y Búsqueda -->
     <div class="bg-white p-3.5 sm:p-4 rounded-2xl shadow-xs border border-slate-200/80 flex flex-col gap-2.5">
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5">
+      <div class="grid grid-cols-2 lg:grid-cols-12 gap-2.5">
         
         <!-- Búsqueda de Texto Libre -->
-        <div class="lg:col-span-4 relative">
+        <div class="col-span-2 lg:col-span-4 relative">
           <span class="material-symbols-outlined absolute left-3 top-2.5 text-slate-400 text-lg">search</span>
           <input 
             type="text" 
@@ -158,7 +158,7 @@
         </div>
 
         <!-- Filtro por Módulo -->
-        <div class="sm:col-span-1 lg:col-span-2">
+        <div class="col-span-2 sm:col-span-2 lg:col-span-2">
           <select id="moduloFilter" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
             <option value="todos">Todos los Módulos</option>
             <option value="ESTUDIANTES">Estudiantes</option>
@@ -170,23 +170,23 @@
         </div>
 
         <!-- Fecha Desde -->
-        <div class="sm:col-span-1 lg:col-span-2">
-          <div class="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5">
+        <div class="col-span-1 lg:col-span-2">
+          <div class="flex items-center gap-1 bg-slate-50 border border-slate-200 rounded-xl px-2 sm:px-2.5 py-1.5 min-w-0">
             <label class="text-[10px] font-bold text-slate-500 uppercase shrink-0">Desde:</label>
-            <input type="date" id="fechaDesde" class="w-full bg-transparent text-xs text-slate-700 focus:outline-none">
+            <input type="date" id="fechaDesde" class="w-full min-w-0 bg-transparent text-[11px] sm:text-xs text-slate-700 focus:outline-none">
           </div>
         </div>
 
         <!-- Fecha Hasta -->
-        <div class="sm:col-span-1 lg:col-span-2">
-          <div class="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5">
+        <div class="col-span-1 lg:col-span-2">
+          <div class="flex items-center gap-1 bg-slate-50 border border-slate-200 rounded-xl px-2 sm:px-2.5 py-1.5 min-w-0">
             <label class="text-[10px] font-bold text-slate-500 uppercase shrink-0">Hasta:</label>
-            <input type="date" id="fechaHasta" class="w-full bg-transparent text-xs text-slate-700 focus:outline-none">
+            <input type="date" id="fechaHasta" class="w-full min-w-0 bg-transparent text-[11px] sm:text-xs text-slate-700 focus:outline-none">
           </div>
         </div>
 
         <!-- Botones de Acción de Filtro -->
-        <div class="sm:col-span-1 lg:col-span-2 flex items-center gap-2">
+        <div class="col-span-2 lg:col-span-2 flex items-center gap-2">
           <button id="btnFiltrar" class="flex-1 bg-[#1E3A8A] hover:bg-blue-900 text-white font-bold py-2 px-3 rounded-xl text-xs transition-all flex items-center justify-center gap-1 cursor-pointer shadow-xs">
             <span class="material-symbols-outlined text-base">filter_alt</span>
             <span>Filtrar</span>
@@ -409,8 +409,8 @@
             <div class="text-xs font-semibold text-slate-900 leading-snug break-words">
               ${escapeHtml(log.detalles)}
             </div>
-            <div class="flex items-center justify-between pt-1.5 border-t border-slate-100 text-[10px] gap-2">
-              <span class="font-bold text-slate-700 flex items-center gap-1 truncate">
+            <div class="flex items-center justify-between pt-1.5 border-t border-slate-100 text-[10px] gap-2 min-w-0">
+              <span class="font-bold text-slate-700 flex items-center gap-1 truncate min-w-0 flex-1">
                 <span class="material-symbols-outlined text-xs text-slate-400 shrink-0">person</span>
                 <span class="truncate">${escapeHtml(log.usuario_nombre || 'Directora')}</span>
               </span>

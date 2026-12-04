@@ -114,11 +114,8 @@
     </div>
   </header>
 
-  </div>
-  </header>
-
   <!-- 2. Contenido Principal: Gestión de Docentes -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col gap-5">
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-5 flex flex-col gap-4 sm:gap-5">
 
     <div class="bg-white rounded-2xl shadow-xs border border-slate-200/80 p-4 sm:p-6 flex flex-col gap-4">
 
@@ -176,48 +173,48 @@
         <span class="text-[11px] text-slate-400">Actualizado en tiempo real</span>
       </div>
 
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-4">
         <!-- Docentes Activos -->
-        <div class="bg-white p-3.5 rounded-xl shadow-xs border border-slate-200/80 flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-            <span class="material-symbols-outlined text-xl">verified</span>
+        <div class="bg-white p-3 sm:p-3.5 rounded-xl shadow-xs border border-slate-200/80 flex items-center gap-2.5 sm:gap-3 h-full">
+          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-lg sm:text-xl">verified</span>
           </div>
-          <div>
-            <div id="statDocentesActivos" class="text-lg sm:text-2xl font-extrabold text-emerald-600">...</div>
-            <div class="text-[11px] text-slate-500 font-medium">Docentes Activos</div>
+          <div class="min-w-0">
+            <div id="statDocentesActivos" class="text-lg sm:text-2xl font-extrabold text-emerald-600 leading-tight">...</div>
+            <div class="text-[10px] sm:text-[11px] text-slate-500 font-medium leading-tight">Docentes Activos</div>
           </div>
         </div>
 
         <!-- Docentes Inactivos -->
-        <div class="bg-white p-3.5 rounded-xl shadow-xs border border-slate-200/80 flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center shrink-0">
-            <span class="material-symbols-outlined text-xl">block</span>
+        <div class="bg-white p-3 sm:p-3.5 rounded-xl shadow-xs border border-slate-200/80 flex items-center gap-2.5 sm:gap-3 h-full">
+          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-lg sm:text-xl">block</span>
           </div>
-          <div>
-            <div id="statDocentesInactivos" class="text-lg sm:text-2xl font-extrabold text-slate-700">...</div>
-            <div class="text-[11px] text-slate-500 font-medium">Docentes Inactivos</div>
+          <div class="min-w-0">
+            <div id="statDocentesInactivos" class="text-lg sm:text-2xl font-extrabold text-slate-700 leading-tight">...</div>
+            <div class="text-[10px] sm:text-[11px] text-slate-500 font-medium leading-tight">Docentes Inactivos</div>
           </div>
         </div>
 
         <!-- Docentes Pendientes de Aprobación -->
-        <div class="bg-white p-3.5 rounded-xl shadow-xs border border-slate-200/80 flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
-            <span class="material-symbols-outlined text-xl">hourglass_empty</span>
+        <div class="bg-white p-3 sm:p-3.5 rounded-xl shadow-xs border border-slate-200/80 flex items-center gap-2.5 sm:gap-3 h-full">
+          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-lg sm:text-xl">hourglass_empty</span>
           </div>
-          <div>
-            <div id="statDocentesPendientes" class="text-lg sm:text-2xl font-extrabold text-amber-600">...</div>
-            <div class="text-[11px] text-slate-500 font-medium">Por Aprobar</div>
+          <div class="min-w-0">
+            <div id="statDocentesPendientes" class="text-lg sm:text-2xl font-extrabold text-amber-600 leading-tight">...</div>
+            <div class="text-[10px] sm:text-[11px] text-slate-500 font-medium leading-tight">Por Aprobar</div>
           </div>
         </div>
 
         <!-- Total Docentes -->
-        <div class="bg-white p-3.5 rounded-xl shadow-xs border border-slate-200/80 flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-blue-50 text-[#1E3A8A] flex items-center justify-center shrink-0">
-            <span class="material-symbols-outlined text-xl">badge</span>
+        <div class="bg-white p-3 sm:p-3.5 rounded-xl shadow-xs border border-slate-200/80 flex items-center gap-2.5 sm:gap-3 h-full">
+          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-blue-50 text-[#1E3A8A] flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-lg sm:text-xl">badge</span>
           </div>
-          <div>
-            <div id="statDocentesTotal" class="text-lg sm:text-2xl font-extrabold text-[#1E3A8A]">...</div>
-            <div class="text-[11px] text-slate-500 font-medium">Total Profesores</div>
+          <div class="min-w-0">
+            <div id="statDocentesTotal" class="text-lg sm:text-2xl font-extrabold text-[#1E3A8A] leading-tight">...</div>
+            <div class="text-[10px] sm:text-[11px] text-slate-500 font-medium leading-tight">Total Profesores</div>
           </div>
         </div>
       </div>
@@ -225,9 +222,9 @@
 
     <!-- Modal Editar Datos del Docente -->
     <div id="modalEditarDocente"
-      class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+      class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4 overflow-y-auto">
       <div
-        class="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden border border-slate-200 animate-in fade-in zoom-in-95 duration-150">
+        class="bg-white rounded-2xl shadow-xl w-full max-w-md max-h-[92vh] overflow-y-auto border border-slate-200 animate-in fade-in zoom-in-95 duration-150">
         <div class="bg-[#1E3A8A] text-white px-5 py-4 flex items-center justify-between">
           <div class="flex items-center gap-2">
             <span class="material-symbols-outlined text-xl text-[#10B981]">manage_accounts</span>
@@ -274,12 +271,12 @@
             </select>
           </div>
 
-          <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+          <div class="grid grid-cols-2 sm:flex sm:items-center sm:justify-end gap-2 pt-3 border-t border-slate-100">
             <button type="button" id="btnCancelarEditar"
-              class="px-4 py-2 text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl font-semibold transition-colors cursor-pointer">Cancelar</button>
+              class="px-4 py-2.5 sm:py-2 text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl font-semibold transition-colors cursor-pointer text-center">Cancelar</button>
             <button type="submit" id="btnGuardarEditarDocente"
-              class="px-4 py-2 bg-[#1E3A8A] hover:bg-blue-900 text-white rounded-xl font-bold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer">
-              <span class="material-symbols-outlined text-base">save</span> Guardar Cambios
+              class="px-4 py-2.5 sm:py-2 bg-[#1E3A8A] hover:bg-blue-900 text-white rounded-xl font-bold transition-all shadow-xs flex items-center justify-center gap-1.5 cursor-pointer">
+              <span class="material-symbols-outlined text-base">save</span> Guardar
             </button>
           </div>
         </form>
@@ -364,24 +361,24 @@
         // Móvil
         mobileDocentesContainer.innerHTML = list.map(t => {
           const btn = t.estado === 'activo'
-            ? `<button onclick="cambiarEstadoDocente(${t.id}, 'inactivo')" class="flex-1 py-1.5 px-3 text-xs font-semibold bg-red-50 text-red-700 hover:bg-red-100 rounded-lg">Desactivar</button>`
-            : `<button onclick="cambiarEstadoDocente(${t.id}, 'activo')" class="flex-1 py-1.5 px-3 text-xs font-bold bg-[#10B981] hover:bg-emerald-600 text-white rounded-lg shadow-xs">✓ Aprobar</button>`;
+            ? `<button onclick="cambiarEstadoDocente(${t.id}, 'inactivo')" class="flex-1 py-2 px-3 text-xs font-semibold bg-red-50 text-red-700 hover:bg-red-100 rounded-lg min-h-[38px]">Desactivar</button>`
+            : `<button onclick="cambiarEstadoDocente(${t.id}, 'activo')" class="flex-1 py-2 px-3 text-xs font-bold bg-[#10B981] hover:bg-emerald-600 text-white rounded-lg shadow-xs min-h-[38px]">✓ Aprobar</button>`;
 
           return `
-            <div class="bg-white rounded-xl p-3.5 border border-slate-200/90 shadow-2xs flex flex-col gap-2">
+            <div class="bg-white rounded-xl p-3.5 border border-slate-200/90 shadow-2xs flex flex-col gap-2.5">
               <div class="flex items-start justify-between gap-2">
-                <div>
-                  <h4 class="font-bold text-slate-900 text-sm">${escapeHtml(t.nombre_completo)}</h4>
-                  <div class="text-xs text-slate-500">${escapeHtml(t.email)}</div>
+                <div class="min-w-0 flex-1">
+                  <h4 class="font-bold text-slate-900 text-sm break-words">${escapeHtml(t.nombre_completo)}</h4>
+                  <div class="text-xs text-slate-500 break-all mt-0.5">${escapeHtml(t.email)}</div>
                 </div>
-                ${getStatusBadge(t.estado)}
+                <div class="shrink-0">${getStatusBadge(t.estado)}</div>
               </div>
-              <div class="pt-2 border-t border-slate-100 mt-1 flex items-center gap-2">
+              <div class="pt-2 border-t border-slate-100 flex items-center gap-2">
                 ${btn}
-                <button onclick="abrirModalEditarDocente(${t.id})" class="p-1.5 text-slate-600 hover:text-blue-700 hover:bg-blue-50 rounded-lg border border-slate-200 transition-colors" title="Editar cuenta">
+                <button onclick="abrirModalEditarDocente(${t.id})" class="w-9 h-9 flex items-center justify-center text-slate-600 hover:text-blue-700 hover:bg-blue-50 rounded-lg border border-slate-200 transition-colors shrink-0" title="Editar cuenta">
                   <span class="material-symbols-outlined text-base">edit</span>
                 </button>
-                <button onclick="eliminarDocente(${t.id}, '${escapeHtml(t.nombre_completo)}')" class="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg border border-slate-200 transition-colors" title="Eliminar docente">
+                <button onclick="eliminarDocente(${t.id}, '${escapeHtml(t.nombre_completo)}')" class="w-9 h-9 flex items-center justify-center text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg border border-slate-200 transition-colors shrink-0" title="Eliminar docente">
                   <span class="material-symbols-outlined text-base">delete</span>
                 </button>
               </div>
